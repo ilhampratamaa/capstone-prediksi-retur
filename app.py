@@ -38,52 +38,38 @@ st.markdown(
 )
 st.divider()
 
-# Input Form di Sidebar
+# Input Form di Sidebar (Label Bersih & Simpel)
 st.sidebar.header("📋 Input Data Transaksi Baru")
 
 
 def user_input_features():
-    # Fitur Numerik Utama Sesuai Dataset
+    # Fitur Numerik Utama (Label Rapi Tanpa Nama Kolom Teknis)
     support_contact_count = st.sidebar.number_input(
-        "Jumlah Kontak Support (support_contact_count)",
-        min_value=0,
-        max_value=10,
-        value=1,
+        "Jumlah Kontak Customer Service", min_value=0, max_value=10, value=1
     )
-    customer_rating = st.sidebar.slider(
-        "Rating Pelanggan (customer_rating)", 1, 5, 4
-    )
+    customer_rating = st.sidebar.slider("Rating Pelanggan", 1, 5, 4)
     survey_satisfaction_score = st.sidebar.slider(
-        "Skor Kepuasan Survei (survey_satisfaction_score)", 1.0, 10.0, 7.0
+        "Skor Kepuasan Survei", 1.0, 10.0, 7.0
     )
     warehouse_processing_hours = st.sidebar.number_input(
-        "Lama Pemrosesan Gudang (Jam) (warehouse_processing_hours)",
-        min_value=0.0,
-        max_value=100.0,
-        value=12.0,
+        "Lama Pemrosesan Gudang (Jam)", min_value=0.0, max_value=100.0, value=12.0
     )
     order_amount_hike_pct = st.sidebar.slider(
-        "Persentase Kenaikan Nilai Pesanan (%) (order_amount_hike_pct)",
-        10.0,
-        30.0,
-        15.0,
+        "Persentase Kenaikan Pesanan (%)", 10.0, 30.0, 15.0
     )
     estimated_monthly_spend_usd = st.sidebar.number_input(
-        "Estimasi Pengeluaran Bulanan ($) (estimated_monthly_spend_usd)",
+        "Estimasi Pengeluaran Bulanan ($)",
         min_value=10.0,
         max_value=1000.0,
         value=300.0,
     )
     locker_distance_km = st.sidebar.number_input(
-        "Jarak Locker (km) (locker_distance_km)",
-        min_value=0.0,
-        max_value=35.0,
-        value=3.5,
+        "Jarak Pengiriman / Locker (km)", min_value=0.0, max_value=35.0, value=3.5
     )
 
-    # Fitur Kategorikal Utama Sesuai Dataset
+    # Fitur Kategorikal Utama
     product_category = st.sidebar.selectbox(
-        "Kategori Produk (product_category)",
+        "Kategori Produk",
         [
             "Electronics",
             "Fashion",
@@ -100,11 +86,11 @@ def user_input_features():
         ],
     )
     shipping_method = st.sidebar.selectbox(
-        "Metode Pengiriman (shipping_method)",
+        "Metode Pengiriman",
         ["Standard", "Express", "Same Day", "Economy", "International"],
     )
     payment_method = st.sidebar.selectbox(
-        "Metode Pembayaran (payment_method)",
+        "Metode Pembayaran",
         [
             "Credit Card",
             "Debit Card",
@@ -115,18 +101,18 @@ def user_input_features():
         ],
     )
     customer_segment = st.sidebar.selectbox(
-        "Segmen Pelanggan (customer_segment)",
+        "Segmen Pelanggan",
         ["Consumer", "Small Business", "Enterprise", "Premium"],
     )
     delivery_status = st.sidebar.selectbox(
-        "Status Pengiriman (delivery_status)",
+        "Status Pengiriman",
         ["Delivered", "In Transit", "Delayed", "Failed Delivery"],
     )
     package_size = st.sidebar.selectbox(
-        "Ukuran Paket (package_size)",
-        ["Small", "Medium", "Large", "Oversized"],
+        "Ukuran Paket", ["Small", "Medium", "Large", "Oversized"]
     )
 
+    # Pemetaan Variabel Internal yang Presisi dengan Dataset
     data = {
         "support_contact_count": support_contact_count,
         "customer_rating": str(customer_rating),
@@ -151,20 +137,18 @@ input_df = user_input_features()
 # Tampilan Ringkasan & Hasil Prediksi
 col1, col2 = st.columns(2)
 with col1:
-    st.subheader("🔍 Data Transaksi Input")
+    st.subheader("🔍 Ringkasan Input Transaksi")
     st.dataframe(input_df.T.astype(str), use_container_width=True)
 with col2:
-    st.subheader("🎯 Hasil Prediksi Retur")
+    st.subheader("🎯 Hasil Prediksi Risiko")
     if st.button(
         "🚀 Prediksi Sekarang", type="primary", use_container_width=True
     ):
         try:
             prediction = model.predict(input_df)
             prediction_proba = model.predict_proba(input_df)
-
-            # Perbaikan Indexing NumPy Array
             pred = int(prediction[0])
-            prob_return = float(prediction_proba[0, 1]) * 100
+            prob_return = float(prediction_proba[0][1]) * 100
             st.write("---")
             if pred == 1:
                 st.error(
@@ -172,18 +156,21 @@ with col2:
                     f" {prob_return:.2f}%)"
                 )
                 st.warning("""
-**Rekomendasi Bisnis:**
-- Periksa kembali QC produk & kualitas kemasan sebelum dikirim.
-- Berikan insentif layanan atau konfirmasi prioritas pengiriman.
+**Rekomendasi Aksional Bisnis:**
+- Periksa kembali QC produk & ketahanan kemasan sebelum pengiriman.
+- Berikan insentif voucher atau konfirmasi prioritas layanan pelanggan.
 """)
             else:
                 st.success(
                     "✅ **RISIKO RENDAH RETUR** (Probabilitas Retur:"
                     f" {prob_return:.2f}%)"
                 )
-                st.info("Transaksi aman untuk diproses ke pengiriman standar.")
+                st.info(
+                    "Transaksi tergolong aman untuk diproses langsung ke pengiriman"
+                    " standar."
+                )
         except Exception as err:
-            st.error(f"Terjadi kesalahan saat pemrosesan prediksi: {err}")
+            st.error(f"Terjadi kesalahan pemrosesan prediksi: {err}")
 st.divider()
 st.caption(
     "Capstone Project Data Science 2026/2027 | Model: Random Forest"
