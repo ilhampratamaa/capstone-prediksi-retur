@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-# Konfigurasi Halaman Streamlit
+# 1. Konfigurasi Halaman Streamlit
 st.set_page_config(
     page_title="Prediksi Retur Produk E-Commerce",
     page_icon="📦",
@@ -12,7 +12,7 @@ st.set_page_config(
 )
 
 
-# Load Model & Metadata
+# 2. Load Model & Metadata
 @st.cache_resource
 def load_assets():
     try:
@@ -30,20 +30,20 @@ expected_cols = metadata.get(
     "feature_columns", metadata.get("feature_names", [])
 )
 
-# Header Utama Aplikasi
+# 3. Header Utama Aplikasi
 st.title("📦 E-Commerce Product Return Request Predictor")
 st.markdown(
-    "Aplikasi prediksi risiko retur produk pelanggan berbasis **Random"
+    "Aplikasi prediksi pengajuan retur produk pelanggan berbasis **Random"
     " Forest Tuned Model**."
 )
 st.divider()
 
-# Input Form di Sidebar (Label Bersih & Simpel)
+# 4. Input Form di Sidebar (Label Bersih & Simpel)
 st.sidebar.header("📋 Input Data Transaksi Baru")
 
 
 def user_input_features():
-    # Fitur Numerik Utama (Label Rapi Tanpa Nama Kolom Teknis)
+    # Fitur Numerik Utama
     support_contact_count = st.sidebar.number_input(
         "Jumlah Kontak Customer Service", min_value=0, max_value=10, value=1
     )
@@ -134,13 +134,13 @@ def user_input_features():
 
 input_df = user_input_features()
 
-# Tampilan Ringkasan & Hasil Prediksi
+# 5. Tampilan Ringkasan & Hasil Prediksi
 col1, col2 = st.columns(2)
 with col1:
     st.subheader("🔍 Ringkasan Input Transaksi")
     st.dataframe(input_df.T.astype(str), use_container_width=True)
 with col2:
-    st.subheader("🎯 Hasil Prediksi Risiko")
+    st.subheader("🎯 Hasil Prediksi Retur")
     if st.button(
         "🚀 Prediksi Sekarang", type="primary", use_container_width=True
     ):
@@ -152,22 +152,22 @@ with col2:
             st.write("---")
             if pred == 1:
                 st.error(
-                    "⚠️ **RISIKO TINGGI RETUR** (Probabilitas Retur:"
-                    f" {prob_return:.2f}%)"
+                    "🔴 **HASIL PREDIKSI: DIAJUKAN RETUR (1)**\n\nProbabilitas Retur:"
+                    f" **{prob_return:.2f}%**"
                 )
-                st.warning("""
-**Rekomendasi Aksional Bisnis:**
-- Periksa kembali QC produk & ketahanan kemasan sebelum pengiriman.
-- Berikan insentif voucher atau konfirmasi prioritas layanan pelanggan.
-""")
+                st.warning(
+                    "**Rekomendasi Bisnis:** Pesanan diprediksi berisiko tinggi"
+                    " diajukan retur. Disarankan melakukan konfirmasi prioritas dan"
+                    " pengecekan QC sebelum pengiriman."
+                )
             else:
                 st.success(
-                    "✅ **RISIKO RENDAH RETUR** (Probabilitas Retur:"
-                    f" {prob_return:.2f}%)"
+                    "🟢 **HASIL PREDIKSI: TIDAK DIAJUKAN RETUR (0)**\n\nProbabilitas"
+                    f" Retur: **{prob_return:.2f}%**"
                 )
                 st.info(
-                    "Transaksi tergolong aman untuk diproses langsung ke pengiriman"
-                    " standar."
+                    "**Rekomendasi Bisnis:** Pesanan diprediksi aman dan dapat diproses"
+                    " langsung ke pengiriman standar."
                 )
         except Exception as err:
             st.error(f"Terjadi kesalahan pemrosesan prediksi: {err}")
